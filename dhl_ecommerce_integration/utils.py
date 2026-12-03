@@ -151,14 +151,16 @@ def get_token(blnForce=False):
 		strJWT = dctResponse.get("jwt")
 
 		if strJWT:
-			docDHLSettings.jwt_token = strJWT
-			docDHLSettings.refresh_token = dctResponse.get("refreshToken")
+			dctUpdateFields = {
+				"jwt_token": strJWT,
+				"refresh_token": dctResponse.get("refreshToken"),
+			}
 			strNewExpireDate = dctResponse.get("jwtExpireDate")
 			if strNewExpireDate:
-				docDHLSettings.jwt_expire_date = datetime.strptime(
+				dctUpdateFields["jwt_expire_date"] = datetime.strptime(
 					strNewExpireDate, "%d.%m.%Y %H:%M:%S"
 				).strftime("%Y-%m-%d %H:%M:%S")
-			docDHLSettings.save(ignore_permissions=True)
+			frappe.db.set_value("DHL Cargo Settings", docDHLSettings.name, dctUpdateFields, update_modified=True)
 			dctResult.op_result = True
 			dctResult.op_message = _("Token obtained")
 			dctResult.token = strJWT
